@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F2F4F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
+<meta name="description" content="월간 KT 멤버십 혜택 체크기 — VVIP·VIP·일반(Gold·Silver·White) 등급별 초이스 혜택과 이번 달 달.달.혜택을 체크하고, 아낀 금액을 모아보세요. 2026-12-27 KT 공식 안내 기준.">
+<title>월간 KT 멤버십 혜택 체크기</title>
+<style>
+/* 월간 KT 멤버십 혜택 체크기
+   · 단일 HTML 완결 — 외부 요청 0, 개인정보 입력·전송 0
+   · 체크·금액은 localStorage(항목마다 1개 키, YYYY-MM 단위), 등급 선택도 YYYY-MM 단위로 저장
+   · 390px 모바일 우선, 라이트/다크 모드 지원, 넓은 화면 2열(data-wide) */
+
+:root{
+  --ground:#F2F4F7;
+  --card:#FFFFFF;
+  --fill:#F3F5F8;
+  --line:#E0E4EA;
+  --text:#141619;
+  --text-2:#3E454F;
+  --quiet:#5A626D;
+  --faint:#69707C;
+  --accent:#E60012;
+  --accent-ink:#B1000E;
+  --accent-soft:#FDECEE;
+  --done-bg:#FFF4F5;
+  --on-accent:#FFFFFF;
+  --tick-line:#9AA2AE;
+  --kakao:#FEE500;
+  --kakao-ink:#191600;
+  --kakao-press:#F2DA00;
+  --charcoal:#191B1F;
+  --charcoal-ink:#FFFFFF;
+  --toast-bg:#191B1F;
+  --toast-ink:#FFFFFF;
+  --radius:24px;
+  --font:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#0F1114;
+    --card:#1A1D22;
+    --fill:#23272E;
+    --line:#2F343D;
+    --text:#F2F4F7;
+    --text-2:#D3D8E0;
+    --quiet:#B4BAC5;
+    --faint:#9AA1AC;
+    --accent:#FF6B72;
+    --accent-ink:#FFB3B8;
+    --accent-soft:rgba(255,107,114,.16);
+    --done-bg:#24181A;
+    --on-accent:#2B0A0E;
+    --tick-line:#6C7480;
+    --charcoal:#F2F4F7;
+    --charcoal-ink:#111214;
+    --toast-bg:#F2F4F7;
+    --toast-ink:#111214;
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box;}
+html{
+  font-size:16px;
+  background:var(--ground);
+  color-scheme:light dark;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+body{
+  margin:0;
+  min-height:100dvh;
+  background:var(--ground);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:1rem;
+  line-height:1.5;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+a{color:inherit;-webkit-tap-highlight-color:transparent;}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:14px;}
+
+.wrap{
+  width:100%;
+  max-width:480px;
+  margin:0 auto;
+  padding:calc(18px + env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom));
+}
+
+/* ── 머리말 ─────────────────────────────── */
+.topline{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.from{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:0 2px;
+  min-width:0;
+  font-size:.82rem;
+  font-weight:600;
+  color:var(--quiet);
+  white-space:nowrap;
+}
+.from .kt{
+  font-size:1rem;
+  font-weight:900;
+  line-height:1;
+  letter-spacing:-.08em;
+  color:var(--accent);
+}
+h1{
+  margin:6px 2px 0;
+  font-size:1.6rem;
+  line-height:1.24;
+  font-weight:800;
+  letter-spacing:-.03em;
+  text-wrap:balance;
+}
+.lede{
+  margin:7px 2px 0;
+  font-size:.92rem;
+  line-height:1.5;
+  color:var(--quiet);
+}
+.based{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  flex:none;
+  margin:0;
+  padding:4px 9px;
+  border-radius:999px;
+  background:var(--card);
+  border:1.5px solid var(--line);
+  font-size:.68rem;
+  font-weight:700;
+  color:var(--text-2);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.based i{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none;}
+
+/* ── 등급 선택 탭 ────────────────────────── */
+.seg{
+  display:grid;
+  grid-template-columns:1fr 1fr 1.5fr;
+  gap:5px;
+  margin-top:12px;
+  padding:5px;
+  border-radius:20px;
+  background:var(--fill);
+}
+.seg button{
+  min-height:52px;
+  padding:6px 4px;
+  border:0;
+  border-radius:15px;
+  background:transparent;
+  color:var(--quiet);
+  font-size:.95rem;
+  font-weight:800;
+  line-height:1.22;
+  letter-spacing:-.01em;
+  transition:background .15s ease-out, color .15s ease-out;
+}
+.seg button small{display:block;font-size:.68rem;font-weight:700;letter-spacing:-.02em;opacity:.9;}
+.seg button[aria-selected="true"]{
+  background:var(--card);
+  color:var(--text);
+  box-shadow:0 0 0 1.5px var(--line), 0 1px 3px rgba(0,0,0,.07);
+}
+.seg button:active{transform:scale(.985);}
+.grade-note{
+  margin:7px 3px 0;
+  font-size:.78rem;
+  line-height:1.4;
+  color:var(--quiet);
+}
+
+/* ── 이번 달 요약 ────────────────────────── */
+.summary{
+  margin-top:11px;
+  padding:15px 16px 14px;
+  border-radius:var(--radius);
+  background:var(--card);
+  border:1.5px solid var(--line);
+}
+.sum-top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+}
+.m-kicker{display:block;font-size:.8rem;font-weight:700;color:var(--quiet);}
+#monthLabel{
+  display:block;
+  margin-top:1px;
+  font-size:1.4rem;
+  font-weight:800;
+  letter-spacing:-.03em;
+  line-height:1.2;
+  font-variant-numeric:tabular-nums;
+}
+.dday{
+  flex:none;
+  margin-top:2px;
+  padding:7px 12px;
+  border-radius:999px;
+  background:var(--accent-soft);
+  color:var(--accent-ink);
+  font-size:.82rem;
+  font-weight:800;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+  transition:background .2s ease-out, color .2s ease-out;
+}
+.dday.urgent{background:var(--accent);color:var(--on-accent);}
+.bar-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px;}
+.bar-label{font-size:.9rem;font-weight:700;color:var(--text-2);}
+.bar-count{font-size:.88rem;font-weight:600;color:var(--quiet);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.bar-count b{font-size:1.3rem;font-weight:800;color:var(--text);}
+.bar{
+  height:12px;
+  margin-top:9px;
+  border-radius:999px;
+  background:var(--fill);
+  overflow:hidden;
+}
+.bar-fill{
+  display:block;
+  width:0;
+  height:100%;
+  border-radius:999px;
+  background:var(--accent);
+  transition:width .28s ease-out;
+}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
+.stat{padding:10px 12px 9px;border-radius:16px;background:var(--fill);min-width:0;}
+.stat .s-label{display:block;font-size:.78rem;font-weight:700;color:var(--quiet);}
+.stat b{
+  display:block;
+  margin-top:1px;
+  font-size:1.18rem;
+  font-weight:800;
+  letter-spacing:-.02em;
+  line-height:1.25;
+  font-variant-numeric:tabular-nums;
+}
+.stat small{display:block;margin-top:2px;font-size:.72rem;font-weight:600;line-height:1.35;color:var(--quiet);}
+.prev{margin:10px 0 0;font-size:.82rem;line-height:1.45;color:var(--quiet);font-variant-numeric:tabular-nums;}
+.reset{margin:3px 0 0;font-size:.78rem;line-height:1.45;color:var(--quiet);}
+.stale{margin:10px 0 0;padding:11px 12px;border-radius:12px;background:var(--fill);color:var(--text-2);font-size:.84rem;font-weight:600;line-height:1.5;}
+.summary.complete{border-color:var(--accent);}
+
+/* ── 섹션 아코디언 ───────────────────────── */
+.sections{margin-top:12px;display:grid;gap:12px;}
+.sec{
+  border-radius:var(--radius);
+  background:var(--card);
+  border:1.5px solid var(--line);
+  overflow:hidden;
+}
+.sec-sum{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:56px;
+  padding:11px 15px 11px 17px;
+  cursor:pointer;
+  list-style:none;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.sec-sum::-webkit-details-marker{display:none;}
+.sec-sum::marker{content:"";}
+.sec-name{flex:1;min-width:0;display:block;font-size:1.02rem;font-weight:800;letter-spacing:-.015em;line-height:1.3;}
+.sec-name small{display:block;margin-top:2px;font-size:.76rem;font-weight:600;color:var(--quiet);letter-spacing:0;}
+.sec-count{flex:none;font-size:.8rem;font-weight:700;color:var(--quiet);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.sec-count b{font-size:.98rem;font-weight:800;color:var(--accent-ink);}
+.sec-chev{flex:none;width:20px;height:20px;color:var(--quiet);transition:transform .18s ease-out;}
+.sec[open] .sec-chev{transform:rotate(180deg);}
+.sec-note{
+  margin:0;
+  padding:0 17px 2px;
+  font-size:.8rem;
+  line-height:1.45;
+  color:var(--quiet);
+}
+.sec-open-hint{padding:0 17px 12px;margin:0;font-size:.83rem;color:var(--quiet);}
+.sec[open] .sec-open-hint{display:none;}
+
+.list{
+  list-style:none;
+  margin:8px 0 0;
+  padding:0 11px 10px;
+  display:grid;
+  gap:8px;
+}
+.cat{
+  list-style:none;
+  margin:8px 5px 0;
+  font-size:.76rem;
+  font-weight:800;
+  letter-spacing:-.01em;
+  color:var(--accent-ink);
+}
+.cat:first-child{margin-top:0;}
+
+.it{
+  min-width:0;
+  border:1.5px solid var(--line);
+  border-radius:18px;
+  background:var(--card);
+  transition:border-color .15s ease-out, background .15s ease-out;
+}
+.it.done{border-color:var(--accent);background:var(--done-bg);}
+.it-main{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  min-height:52px;
+  padding:12px 12px;
+  cursor:pointer;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.it-main:active .tick{transform:scale(.92);}
+.tick{
+  flex:none;
+  display:grid;
+  place-items:center;
+  width:26px;
+  height:26px;
+  margin-top:1px;
+  border-radius:50%;
+  border:2.5px solid var(--tick-line);
+  background:transparent;
+  transition:background .15s ease-out, border-color .15s ease-out, transform .1s ease-out;
+}
+.tick svg{
+  width:15px;
+  height:15px;
+  color:var(--on-accent);
+  opacity:0;
+  transform:scale(.6);
+  transition:opacity .15s ease-out, transform .15s ease-out;
+}
+.it.done .tick{border-color:var(--accent);background:var(--accent);}
+.it.done .tick svg{opacity:1;transform:scale(1);}
+.it-txt{flex:1;min-width:0;display:block;}
+.it-title{display:block;font-size:.97rem;font-weight:800;line-height:1.34;letter-spacing:-.012em;}
+.it-desc{display:block;margin-top:3px;font-size:.82rem;line-height:1.45;color:var(--quiet);}
+.amt{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:5px 8px;
+  padding:0 12px 12px 49px;
+}
+.amt[hidden]{display:none;}
+.amt label{font-size:.78rem;font-weight:700;color:var(--text-2);}
+.amt-box{display:inline-flex;align-items:center;gap:4px;}
+.amt-in{
+  width:96px;
+  min-height:42px;
+  padding:6px 8px;
+  border:1.5px solid var(--line);
+  border-radius:11px;
+  background:var(--fill);
+  color:var(--text);
+  font:inherit;
+  font-size:.92rem;
+  font-weight:700;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+.amt-in::placeholder{font-weight:600;color:var(--faint);text-align:right;}
+.amt .unit{font-size:.84rem;font-weight:600;color:var(--text-2);}
+.amt-note{font-size:.76rem;font-weight:600;line-height:1.35;color:var(--quiet);}
+
+/* ── 공식 안내 기준 ──────────────────────── */
+.official{
+  margin-top:16px;
+  padding:18px;
+  border-radius:var(--radius);
+  background:var(--card);
+  border:1.5px solid var(--line);
+}
+.official h2{margin:0;font-size:1.06rem;font-weight:800;letter-spacing:-.02em;}
+.off-date{margin:5px 0 0;font-size:.8rem;font-weight:600;color:var(--quiet);font-variant-numeric:tabular-nums;}
+.off-links{
+  list-style:none;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+  margin:11px 0 0;
+  padding:0;
+}
+.off-links a{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  min-height:46px;
+  padding:7px 10px;
+  border-radius:12px;
+  background:var(--fill);
+  text-decoration:none;
+  font-size:.8rem;
+  font-weight:700;
+  line-height:1.3;
+  color:var(--text);
+  transition:transform .12s ease-out, background .12s ease-out;
+}
+.off-links a:active{transform:scale(.985);background:var(--line);}
+.off-links .go{flex:none;font-size:.86rem;font-weight:800;color:var(--accent);}
+.off-warn{
+  margin:12px 0 0;
+  padding:11px 12px;
+  border-radius:12px;
+  background:var(--accent-soft);
+  color:var(--text);
+  font-size:.84rem;
+  font-weight:700;
+  line-height:1.5;
+}
+.off-sub{margin:8px 0 0;font-size:.78rem;line-height:1.5;color:var(--quiet);}
+
+/* ── 매장 CTA ────────────────────────────── */
+.cta{
+  margin-top:16px;
+  padding:18px;
+  border-radius:var(--radius);
+  background:var(--card);
+  border:1.5px solid var(--line);
+}
+.cta h2{margin:0;font-size:1.06rem;font-weight:800;letter-spacing:-.02em;}
+.cta p{margin:7px 0 14px;font-size:.92rem;line-height:1.55;color:var(--text-2);}
+.kakao{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  width:100%;
+  min-height:64px;
+  padding:11px 14px 11px 16px;
+  border-radius:16px;
+  background:var(--kakao);
+  color:var(--kakao-ink);
+  text-decoration:none;
+  font-size:.97rem;
+  font-weight:800;
+  line-height:1.32;
+  letter-spacing:-.01em;
+  transition:transform .12s ease-out, background .12s ease-out;
+}
+.kakao:active{transform:scale(.985);background:var(--kakao-press);}
+.kakao .kk{flex:none;width:26px;height:26px;}
+.kakao .tx{flex:1;min-width:0;}
+.kakao .chev{flex:none;width:20px;height:20px;}
+.tel{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  width:100%;
+  min-height:58px;
+  margin-top:10px;
+  padding:10px 14px;
+  border-radius:16px;
+  background:var(--charcoal);
+  color:var(--charcoal-ink);
+  text-decoration:none;
+  font-size:1rem;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  transition:transform .12s ease-out;
+}
+.tel:active{transform:scale(.985);}
+.tel svg{flex:none;width:19px;height:19px;}
+.tel .word{font-size:.88rem;font-weight:600;opacity:.82;}
+
+/* ── 꼬리말 ─────────────────────────────── */
+.foot{
+  margin:18px 4px 0;
+  display:grid;
+  gap:5px;
+  font-size:.78rem;
+  line-height:1.55;
+  color:var(--faint);
+  text-align:center;
+}
+.foot p{margin:0;}
+
+/* ── 토스트 ─────────────────────────────── */
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:calc(20px + env(safe-area-inset-bottom));
+  transform:translate(-50%, 16px);
+  max-width:calc(100vw - 32px);
+  padding:11px 16px;
+  border-radius:14px;
+  background:var(--toast-bg);
+  color:var(--toast-ink);
+  font-size:.84rem;
+  font-weight:700;
+  line-height:1.4;
+  text-align:center;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .18s ease-out, transform .18s ease-out;
+  z-index:50;
+  box-shadow:0 6px 20px rgba(0,0,0,.22);
+}
+.toast.show{opacity:1;transform:translate(-50%, 0);}
+
+/* ── 넓은 화면 (태블릿·PC 보기 전용 링크) ─── */
+@media (min-width:760px){
+  .wrap{max-width:900px;padding-top:calc(36px + env(safe-area-inset-top));padding-bottom:calc(40px + env(safe-area-inset-bottom));}
+  h1{font-size:2rem;}
+  .list{grid-template-columns:1fr 1fr;align-items:start;}
+  .cat{grid-column:1 / -1;}
+  .stats{grid-template-columns:1fr 1fr;}
+  .off-links{grid-template-columns:1fr 1fr 1fr;}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none !important;}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header>
+    <div class="topline">
+      <p class="from"><span class="kt" aria-label="KT">kt</span><span>제일서비스통신 신방점</span></p>
+      <p class="based"><i aria-hidden="true"></i>2026-12-27 KT 공식 안내 기준</p>
+    </div>
+    <h1>월간 KT 멤버십 혜택 체크기</h1>
+    <p class="lede">이번 달 KT 멤버십 혜택을 등급별로 골라 체크하고, 아낀 금액을 모아보세요.</p>
+  </header>
+
+  <div class="seg" role="tablist" aria-label="내 멤버십 등급 선택">
+    <button type="button" role="tab" id="tab-vvip" data-grade="vvip" aria-selected="false" aria-controls="sections" tabindex="-1">VVIP</button>
+    <button type="button" role="tab" id="tab-vip" data-grade="vip" aria-selected="true" aria-controls="sections" tabindex="0">VIP</button>
+    <button type="button" role="tab" id="tab-gen" data-grade="gen" aria-selected="false" aria-controls="sections" tabindex="-1">일반 <small>Gold·Silver·White</small></button>
+  </div>
+  <p class="grade-note" id="gradeNote">VIP 등급 혜택 · VIP 초이스 월 1회(연 6회) · 초이스는 한 달에 1개만</p>
+
+  <section class="summary" id="summary" aria-label="이번 달 혜택 요약">
+    <div class="sum-top">
+      <div>
+        <span class="m-kicker">이번 달</span>
+        <strong id="monthLabel">2026년 12월</strong>
+      </div>
+      <span class="dday" id="ddayBadge" title="이번 달 말일 마감까지 남은 날">월말 마감 D-4</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">이번 달 체크</span>
+      <span class="bar-count"><b id="doneCount">0</b> / <span id="totalCount">0</span> 완료</span>
+    </div>
+    <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-label="이번 달 혜택 체크 진행률">
+      <span class="bar-fill" id="barFill"></span>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <span class="s-label">이번 달 챙긴 혜택</span>
+        <b id="monthSaved">—</b>
+        <small id="monthSavedSub">체크하면 합계가 쌓여요</small>
+      </div>
+      <div class="stat">
+        <span class="s-label">올해 누적</span>
+        <b id="yearSaved">—</b>
+        <small id="yearSavedSub">올해 1월부터 합산</small>
+      </div>
+    </div>
+    <p class="prev" id="prevLine">지난달 기록은 아직 없어요.</p>
+    <p class="reset">매월 1일 0시에 새 달 체크로 자동 초기화돼요. 입력한 내용은 이 기기에만 저장돼요.</p>
+  </section>
+
+  <div class="sections" id="sections"></div>
+
+  <section class="official" aria-labelledby="offTitle">
+    <h2 id="offTitle">KT 공식 안내 기준</h2>
+    <p class="off-date">2026-12-27 확인 · KT 멤버십 공식 페이지</p>
+    <ul class="off-links">
+      <li><a href="https://membership.kt.com/"><span>KT 멤버십 공식 홈</span><span class="go" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://membership.kt.com/vip/choice/VvipChoiceInfo.do"><span>VVIP 초이스 안내</span><span class="go" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://membership.kt.com/vip/choice/ChoiceInfo.do"><span>VIP 초이스 안내</span><span class="go" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://membership.kt.com/discount/benefit/DaldalBenefit.do"><span>달.달.혜택 안내</span><span class="go" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://membership.kt.com/discount/partner/PartnerList.do"><span>제휴 브랜드 전체 목록</span><span class="go" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://showmovie.mobile.kt.com/UseInfo/UseGuide.aspx"><span>영화 예매 안내</span><span class="go" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://product.kt.com/benefit/membership/web/long_customer.html"><span>장기고객 감사드림</span><span class="go" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://product.kt.com/benefit/membership/web/membership06.html"><span>패밀리박스 안내</span><span class="go" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://product.kt.com/benefit/membership/web/membership21.html"><span>Y박스 안내</span><span class="go" aria-hidden="true">↗</span></a></li>
+    </ul>
+    <p class="off-warn">혜택은 매달 변경될 수 있으며, 최종 확인은 KT 멤버십 앱에서 해 주세요.</p>
+    <p class="off-sub">내 등급 확인: 마이케이티 앱 &gt; 마이 &gt; 멤버십/혜택 &gt; My멤버십</p>
+    <p class="off-sub">이 페이지는 KT 제일서비스통신 신방점의 고객 안내용 참고 자료이며, KT 공식 앱·홈페이지 안내가 우선합니다.</p>
+  </section>
+
+  <section class="cta" aria-labelledby="ctaTitle">
+    <h2 id="ctaTitle">놓친 혜택, 신방점에서 1분 만에 확인</h2>
+    <p>멤버십·장기혜택·가족 결합 놓친 거 있는지 신방점에서 1분 만에 같이 확인해 보세요!</p>
+    <a class="kakao" href="https://pf.kakao.com/_bYsxaX">
+      <svg class="kk" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.1c-5.3 0-9.6 3.5-9.6 7.8 0 2.8 1.9 5.2 4.7 6.6l-.9 3.4c-.1.4.3.8.8.5l3.9-2.6c.4.1.8.1 1.1.1 5.3 0 9.6-3.5 9.6-7.8S17.3 3.1 12 3.1z"/></svg>
+      <span class="tx">KT제일서비스통신 신방점 카카오채널로 물어보기</span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="tel" href="tel:041-571-0001">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.9 2.2z"/></svg>
+      <span>041-571-0001</span>
+      <span class="word">전화 걸기</span>
+    </a>
+  </section>
+
+  <footer class="foot">
+    <p>KT 제일서비스통신 신방점 · 충남 천안시 동남구 서부대로 245 (새말빌딩)</p>
+    <p>월~토 10:00~19:30 · 일 10:30~19:00</p>
+  </footer>
+
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ──────────────── 공식 안내 데이터 (2026-12-27 확인) ────────────────
+     출처: membership.kt.com (VVIP/VIP 초이스·달.달.혜택·제휴 브랜드 149개),
+           event.kt.com 12월 달.달.혜택 상세, product.kt.com (장기고객 감사드림·패밀리박스·Y박스)
+     금액 기본값은 KT 공식 안내에 숫자가 적힌 값만 넣었고, 아니면 비워 두었습니다. */
+  const W = n => Number(n).toLocaleString('ko-KR') + '원';
+
+  const ALL = 'all', UP = 'vipup', VV = 'vvip', VP = 'vip';
+
+  const SECTIONS = [
+    { id:'daldal', title:'이번 달 달.달.혜택', kicker:'12.1 ~ 12.31 · 전 등급',
+      note:'VVIP/VIP 초이스 이용 횟수와 상관없이 이용 가능 · 초이스 혜택은 파리바게뜨·뚜레쥬르 중 1개만 · 쿠폰 다운로드 후 취소·복구 불가' },
+    { id:'cho_vvip', title:'VVIP 초이스 (VVIP 전용)', kicker:'월 1회 · 연 최대 12회',
+      note:'VVIP 초이스 통합 월 1회 (2026년 기준 기본 6회 + 프로모션 6회) · 이번 달에는 아래 공통 초이스까지 합쳐 1개만 고를 수 있어요' },
+    { id:'cho_common', title:'VVIP·VIP 초이스 공통', kicker:'월 1회 · VVIP 연 12회 / VIP 연 6회',
+      note:'VVIP·VIP 초이스 통합 월 1회 · 이번 달에는 1개만 고를 수 있어요' },
+    { id:'bday_vip', title:'VIP 생일 혜택', kicker:'생일 당월 한정',
+      note:'VIP 생일기프트 통합 1회 (VIP 초이스 횟수와 별개) · KT 멤버십 앱 생일 배너에서 쿠폰 다운로드' },
+    { id:'bday_all', title:'생일 달 혜택 (전 등급)', kicker:'생일인 달 한정',
+      note:'KT 멤버십 앱 생일 배너에서 쿠폰 다운로드 · 생일인 달에만 이용' },
+    { id:'always', title:'매일·매달 상시 할인', kicker:'전 등급 · 자주 쓰는 것만',
+      note:'제휴사 조건에 따라 일 1회·월 1회 등 이용 횟수가 달라요 · 전체 제휴 브랜드 149개는 KT 멤버십 앱 > 제휴 브랜드에서 확인하세요' },
+    { id:'telecom', title:'통신 · 구독 혜택', kicker:'전 등급',
+      note:'데이터 충전·부가서비스·구독 할인 · KT 공식 안내 기준' },
+    { id:'longterm', title:'장기고객 · 가족 데이터', kicker:'등급과 별개',
+      note:'등급과 상관없이 챙길 수 있는 장기고객·가족 데이터 혜택 · KT 공식 안내 기준' }
+  ];
+
+  const ITEMS = [
+    /* ── 이번 달 달.달.혜택 (2026.12.1 ~ 12.31) ── */
+    { id:'dd_pb', sec:'daldal', g:ALL, grp:'dd_choice', t:'파리바게뜨 4천원 할인', d:'1만원 이상 구매 시 · 달.달.초이스 택1 (통합 월 1회)', amt:4000 },
+    { id:'dd_tlj', sec:'daldal', g:ALL, grp:'dd_choice', t:'뚜레쥬르 4천원 할인', d:'1만원 이상 구매 시 · 달.달.초이스 택1 (통합 월 1회)', amt:4000 },
+    { id:'dd_sb', sec:'daldal', g:ALL, t:'스타벅스 아메리카노 Tall 1+1', d:'보너스 혜택 · 기간 중 1회 · HOT/ICED Tall 사이즈' },
+    { id:'dd_domino', sec:'daldal', g:ALL, t:'도미노피자 온라인 방문 포장 50% 할인', d:`보너스 혜택 · 2만 5천원 이상 주문 시 · 최대 ${W(22500)} 할인 · 기간 중 1회`, amt:22500, note:`최대 ${W(22500)} 기준` },
+    { id:'dd_shop', sec:'daldal', g:ALL, t:'쇼핑라운지 연말 기획전 5천원 할인', d:'보너스 혜택 · 멤버십혜택가 3만원 이상 상품 구매 시 · 기간 중 1회', amt:5000 },
+    { id:'dd_mus1', sec:'daldal', g:ALL, t:'뮤지컬 〈두 도시 이야기〉 최대 30% 할인', d:'문화 혜택 · KT멤버십 앱 예매 · 1인 4매까지' },
+    { id:'dd_mus2', sec:'daldal', g:ALL, t:'뮤지컬 〈캣츠〉 내한공연 · 대구 전석 20% 할인', d:'문화 혜택 · KT멤버십 앱 예매 · 1인 4매까지' },
+    { id:'dd_mus3', sec:'daldal', g:ALL, t:'뮤지컬 〈겨울왕국〉 최대 20% 할인', d:'문화 혜택 · KT멤버십 앱 예매 · 1인 4매까지' },
+    { id:'dd_art', sec:'daldal', g:ALL, t:'전시 〈이상한 나라의 앨리스〉 입장권 1인 50% 할인', d:'문화 혜택 · KT멤버십 앱 예매 · 1인 4매까지' },
+
+    /* ── VVIP 초이스 (VVIP 전용 14개 + 추가 혜택 1개) ── */
+    { id:'vv_domino', sec:'cho_vvip', g:VV, grp:'choice', t:'도미노피자 2만원 할인', d:'3만원 이상 주문 시 · 온/오프라인 방문포장만 (배달·매장식사 불가)', amt:20000 },
+    { id:'vv_hollys', sec:'cho_vvip', g:VV, grp:'choice', t:'할리스 아메리카노(R) 2잔 + 휘낭시에 2개 세트 무료', d:'매장 직원에게 쿠폰 제시 (키오스크·스마트오더 불가)' },
+    { id:'vv_innisfree', sec:'cho_vvip', g:VV, grp:'choice', t:'이니스프리 레티놀 마스크팩 4매 무료', d:'레티놀 PDRN 또는 레티놀 마스크 중 택1 · 공식몰 단독' },
+    { id:'vv_br', sec:'cho_vvip', g:VV, grp:'choice', t:'배스킨라빈스 레디팩 1개 무료', d:`정가 ${W(10800)} 상당 · 매장 키오스크에서 KT 멤버십 바코드 스캔`, amt:10800, note:'정가 기준' },
+    { id:'vv_playtime', sec:'cho_vvip', g:VV, grp:'choice', t:'플레이타임(키즈카페) 어린이 평일 이용권 무료(1인)', d:'평일 2시간 이용권 · 주말/공휴일 제외 · KT 멤버십 앱 예매' },
+    { id:'vv_kukka', sec:'cho_vvip', g:VV, grp:'choice', t:'꾸까 꽃다발(M) 또는 센트 슈가캔들 에코 패키지 무료 (택1)', d:`선착순 매월 5천명 · 온라인 전용 · 센트 슈가캔들 정가 ${W(35000)} 상당`, amt:35000, note:'정가 기준' },
+    { id:'vv_millie', sec:'cho_vvip', g:VV, grp:'choice', t:'밀리의서재 구독권 3개월 무료', d:'전자책·웹툰·웹소설 · 다운로드 익월까지 등록 · 기존 구독은 종료 후 사용' },
+    { id:'vv_autooasis', sec:'cho_vvip', g:VV, grp:'choice', t:'오토오아시스 엔진오일 3만원 할인 + 부가 정비 할인', d:'수입차·전기차·1.4톤 초과 화물차 등 제외', amt:30000 },
+    { id:'vv_blubottle', sec:'cho_vvip', g:VV, grp:'choice', t:'블루보틀 인기 굿즈 추첨 (12월: 킨토 세라믹 머그 400명)', d:'응모 12.1~12.31 · 당첨 시 VVIP 초이스 1회 차감 · 1월 VVIP 초이스 기 이용자 제외 · 발표 2027.1.4' },
+    { id:'vv_vips', sec:'cho_vvip', g:VV, grp:'choice', t:'VIPS 안심스테이크 150g 무료', d:'성인 2인 이상 샐러드바 주문 시 · 매장 식사만 (포장 불가)' },
+    { id:'vv_seoulsky', sec:'cho_vvip', g:VV, grp:'choice', t:'서울스카이 입장권 1+1', d:'1인 정상가 결제 시 동반 1인 무료 · 현장 예매만' },
+    { id:'vv_bday_lotte', sec:'cho_vvip', g:VV, grp:'choice', t:'롯데시네마 생일 영화 & 팝콘 무료', d:'생일 당월 한정 · 영화쿠폰 2매 또는 1매 + 싱글콤보 1매' },
+    { id:'vv_bday_kukka', sec:'cho_vvip', g:VV, grp:'choice', t:'꾸까 생일 무료 꽃다발(L) 또는 슈가캔들 더블 패키지 (택1)', d:`생일 당월 한정 · 슈가캔들 더블 패키지 정가 ${W(48000)} · 오프라인 매장 불가`, amt:48000, note:'정가 기준' },
+    { id:'vv_bday_sb', sec:'cho_vvip', g:VV, grp:'choice', t:'스타벅스 생일 조각케이크 + 아메리카노 2잔 무료', d:'생일 당월 한정 · ~2026.12.31 · 매월 선착순 1만명' },
+    { id:'vv_insurance', sec:'telecom', g:VV, t:`VVIP 추가 혜택 · 요금제 + 단말보험 가입 시 월 최대 ${W(4500)} 할인`, d:'VVIP 요금제 가입 후 단말보험 납부 고객 · 할인한도 이용 신청 필요 · 초이스 횟수와 별개', amt:4500, note:'월 최대 기준' },
+
+    /* ── VVIP·VIP 초이스 공통 14개 ── */
+    { id:'ch_genietv', sec:'cho_common', g:UP, grp:'choice', t:'지니 TV VOD 1만원 이용권', d:'최대 1만원 이내 분할 사용 · 월정액 상품 제외 · 이번 달 말일까지', amt:10000, note:'이용권 기준' },
+    { id:'ch_lotte', sec:'cho_common', g:UP, grp:'choice', t:'롯데시네마 영화 무료 (2D 일반)', d:'KT 멤버십 앱/웹 예매 · 본인 1인 · 동반 4인 할인' },
+    { id:'ch_sb', sec:'cho_common', g:UP, grp:'choice', t:`스타벅스 아메리카노 Short 무료 또는 ${W(4000)} 할인`, d:'아메리카노 Short 한정 (아이스 미제공)', amt:4000, note:'4천원 할인 기준' },
+    { id:'ch_mega', sec:'cho_common', g:UP, grp:'choice', t:'메가MGC커피 아메리카노(HOT/ICE) 2잔 무료', d:`ICE 아메리카노 2잔(${W(4000)}) 기준 · 월 1회 분리 이용 불가`, amt:4000, note:'2잔 기준' },
+    { id:'ch_br', sec:'cho_common', g:UP, grp:'choice', t:`배스킨라빈스 아이스크림 6종 50% 할인 (최대 ${W(4900)})`, d:'파인트·트리플주니어·더블레귤러·더블주니어·싱글킹·싱글레귤러 중 1개 · 매장 현장 구매', amt:4900, note:'최대 기준' },
+    { id:'ch_chabang', sec:'cho_common', g:UP, grp:'choice', t:'차방정 플러스 멤버십 2개월 무료', d:'주유·세차·주차 매월 1만원 할인 · 통합 월 1회 (연 2회 한도)', amt:10000, note:'월 1만원 기준' },
+    { id:'ch_dunkin', sec:'cho_common', g:UP, grp:'choice', t:'던킨 아메리카노(S) + 글레이즈드 무료', d:'일부 매장 제외 · 타 쿠폰 중복 불가' },
+    { id:'ch_kimgolf', sec:'cho_common', g:UP, grp:'choice', t:'김캐디 스크린골프 5천원 할인', d:'3만원 이상 결제 시 · 김캐디 앱 예약 결제만', amt:5000 },
+    { id:'ch_snow', sec:'cho_common', g:UP, grp:'choice', t:'SNOW VIP 구독권 1개월 무료', d:'등록일로부터 30일 · 계정당 1개 · 이번 달 말일까지 등록' },
+    { id:'ch_cj', sec:'cho_common', g:UP, grp:'choice', t:'CJ더마켓 45% 할인 쿠폰 + 적립금 5천점', d:'4만원 이상 주문 시 · 최대 50만원 한도 · 앱/웹 회원가입 필요', amt:5000, note:'적립금 기준' },
+    { id:'ch_millie', sec:'cho_common', g:UP, grp:'choice', t:'밀리의서재 구독권 1개월 무료', d:'전자책·웹툰·웹소설 · 다운로드 익월까지 등록 (VVIP는 3개월 무료 별도 선택)' },
+    { id:'ch_dalkom', sec:'cho_common', g:UP, grp:'choice', t:'달콤 아메리카노(R) 무료', d:'다크로스트 R 사이즈만 · 다른 사이즈 변경 불가' },
+    { id:'ch_playtime', sec:'cho_common', g:UP, grp:'choice', t:'플레이타임(키즈카페) 어린이 평일 이용권 7천원 할인 (1인)', d:'평일 2시간 · KT 멤버십 앱 > 키즈카페 예매', amt:7000 },
+    { id:'ch_novotel', sec:'cho_common', g:UP, grp:'choice', t:'노보텔 앰배서더 동대문 조식 2인 무료', d:'KT 멤버십 채널을 통한 호텔 숙박 시 · 조식 사용 시점에 횟수 차감' },
+
+    /* ── VIP 생일 혜택 3개 ── */
+    { id:'vb_lotte', sec:'bday_vip', g:VP, grp:'bday_vip', t:'롯데시네마 생일 영화 1+1 관람권', d:'생일 당월 한정 · 일반요금 · 문화가 있는 날(17~21시) 불가' },
+    { id:'vb_hollys', sec:'bday_vip', g:VP, grp:'bday_vip', t:'할리스 바닐라 딜라이트(R) 1잔 무료', d:'생일 당월 한정 · ~2026.12.31 · 사이즈업 불가' },
+    { id:'vb_chabang', sec:'bday_vip', g:VP, grp:'bday_vip', t:'차방정 플러스 멤버십 2개월 무료', d:'생일 당월 한정 · VIP 생일기프트 통합 1회 차감 · VIP 초이스와 별개' },
+
+    /* ── 생일 달 혜택 (전 등급) 6개 ── */
+    { id:'bd_br', sec:'bday_all', g:ALL, t:'배스킨라빈스 아이스크림 케이크 4천원 할인', d:'2만 1천원 이상 결제 시 · 매장 현장 결제', amt:4000 },
+    { id:'bd_domino', sec:'bday_all', g:ALL, t:'도미노피자 생일파티세트 25% 할인', d:'일부 특수점포 제외 · 다른 할인 중복 불가' },
+    { id:'bd_gsfresh', sec:'bday_all', g:ALL, t:'GS THE FRESH 5천원 할인', d:'3만원 이상 결제 시 · 1인 1회', amt:5000 },
+    { id:'bd_ktshop', sec:'bday_all', g:ALL, t:'KT알파 쇼핑 1만원 할인', d:'TV 방송상품 5만원 이상 결제 시 · 계정당 연 1회', amt:10000 },
+    { id:'bd_onestore', sec:'bday_all', g:ALL, t:'원스토어 5천원 할인', d:'1만원 이상 결제 시 · 게임 카테고리 · 회원당 1회', amt:5000 },
+    { id:'bd_everland', sec:'bday_all', g:ALL, t:'에버랜드 이용권 50% 할인', d:'1인 1회 · 다른 할인 중복 불가' },
+
+    /* ── 매일·매달 상시 할인 26개 ── */
+    { id:'al_gs25', sec:'always', g:ALL, cat:'편의점 · 베이커리 · 외식', tHi:`GS25 ${W(1000)}당 ${W(100)} 할인`, tLo:`GS25 ${W(1000)}당 ${W(50)} 할인`, d:'일 1회 · 결제금액 20만원 한도 · 1+1 행사상품·주류·담배 제외' },
+    { id:'al_emart24', sec:'always', g:ALL, cat:'편의점 · 베이커리 · 외식', tHi:`이마트24 ${W(1000)}당 ${W(100)} 할인`, tLo:`이마트24 ${W(1000)}당 ${W(50)} 할인`, d:'일 1회 · 결제금액 20만원 한도' },
+    { id:'al_cu', sec:'always', g:ALL, cat:'편의점 · 베이커리 · 외식', t:`CU 아침 간편식류 ${W(1000)}당 ${W(200)} 할인`, d:'매일 05~09시 · 일 1회 · 결제금액 5천원까지 (김밥·도시락·샌드위치 등)', amt:1000, note:'최대 기준' },
+    { id:'al_pb', sec:'always', g:ALL, cat:'편의점 · 베이커리 · 외식', tHi:`파리바게뜨 ${W(1000)}당 ${W(100)} 할인`, tLo:`파리바게뜨 ${W(1000)}당 ${W(50)} 할인`, d:'일 1회 · 결제금액 20만원 한도' },
+    { id:'al_tlj', sec:'always', g:ALL, cat:'편의점 · 베이커리 · 외식', tHi:`뚜레쥬르 ${W(1000)}당 ${W(150)} 할인`, tLo:`뚜레쥬르 ${W(1000)}당 ${W(100)} 할인`, d:'일 1회 · 결제금액 20만원 한도' },
+    { id:'al_outback', sec:'always', g:ALL, cat:'편의점 · 베이커리 · 외식', tHi:'아웃백 15% 할인', tLo:'아웃백 5% 할인', d:'일 1회 · 결제금액 20만원 한도' },
+    { id:'al_vips', sec:'always', g:ALL, cat:'편의점 · 베이커리 · 외식', tHi:'VIPS 15% 할인', tLo:'VIPS 5% 할인', d:'일 1회 · 할인 전 주문금액 20만원 한도' },
+    { id:'al_domino', sec:'always', g:ALL, cat:'편의점 · 베이커리 · 외식', tHi:'도미노피자 20% 할인', tLo:'도미노피자 15% 할인', d:'일 1회 · 결제금액 20만원 한도 · 멤버십 카드·신분증 제시' },
+    { id:'al_sb', sec:'always', g:ALL, cat:'카페 · 디저트', t:'스타벅스 음료 사이즈업', d:'월 1회 · 제조음료 1개 · 일부 매장 제외' },
+    { id:'al_mega', sec:'always', g:ALL, cat:'카페 · 디저트', t:`메가MGC커피 ICE 아메리카노 ${W(500)} 할인 쿠폰 3장`, d:'월 1회 다운로드 · 선착순 10만 · 이번 달 말일까지', amt:1500, note:'3장 합계 기준' },
+    { id:'al_kukka', sec:'always', g:ALL, cat:'카페 · 디저트', t:'꾸까 10% 할인 쿠폰', d:'일 1회 · 최대 1만원 · 5천원 이상 구매' },
+    { id:'al_cgv', sec:'always', g:ALL, cat:'영화 · 공연', t:'CGV 최대 5천원 할인', d:'일 1회 · KT 멤버십 앱/웹 예매 · 2D 일반관·컴포트석·MYBOX · 1만 2천원~1만 6천원 티켓' },
+    { id:'al_cgv_combo', sec:'always', g:ALL, cat:'영화 · 공연', t:'CGV 매점콤보 3천원 할인', d:'월 1회 · 선착순 3만명 · 현장 키오스크', amt:3000 },
+    { id:'al_lotte', sec:'always', g:ALL, cat:'영화 · 공연', t:'롯데시네마 최대 5천원 할인', d:'일 1회 · KT 멤버십 앱/웹 예매 · 2D 일반관' },
+    { id:'al_lotte_combo', sec:'always', g:ALL, cat:'영화 · 공연', t:'롯데시네마 매점 콤보 3천원 할인', d:'월 4회 · 현장 키오스크/직원 (무인발권기 불가)', amt:3000 },
+    { id:'al_megabox', sec:'always', g:ALL, cat:'영화 · 공연', t:'메가박스 최대 6천원 할인', d:'일 1회 · KT 멤버십 앱/웹 예매 · 2D' },
+    { id:'al_megabox_combo', sec:'always', g:ALL, cat:'영화 · 공연', t:'메가박스 매점콤보 2천원 할인', d:'월 1회 · 러브콤보·더블콤보', amt:2000 },
+    { id:'al_concert', sec:'always', g:ALL, cat:'영화 · 공연', t:'KT멤버십 공연예매 최대 50% 할인', d:'KT 멤버십 앱/웹 예매 · 12월 라인업 · VVIP·VIP는 공연 초대 응모' },
+    { id:'al_lotteworld', sec:'always', g:ALL, cat:'테마파크 · 레저', t:'롯데월드 어드벤처 본인 47% + 동반 3인 30% 할인', d:'일 1회 · 부산 제외 · 추가 할인율 12/31까지' },
+    { id:'al_everland', sec:'always', g:ALL, cat:'테마파크 · 레저', t:'에버랜드 본인 40% + 동반 3인 40% 할인', d:'일 1회 · 현장 매표만 · 동반 할인율 12/31까지' },
+    { id:'al_seoulland', sec:'always', g:ALL, cat:'테마파크 · 레저', t:`서울랜드 최대 71% 할인 (1인 ${W(15000)})`, d:'12.1~12.31 한시 · 일 1회 · 현장 매표만' },
+    { id:'al_eworld', sec:'always', g:ALL, cat:'테마파크 · 레저', t:'이월드 본인 40% + 동반 3인 20% 할인', d:'일 1회' },
+    { id:'al_gsfresh', sec:'always', g:ALL, cat:'쇼핑', t:'GS THE FRESH 3천원 할인', d:'5만원 이상 구매 시 · 월 1회', amt:3000 },
+    { id:'al_ktshop', sec:'always', g:ALL, cat:'쇼핑', t:'KT알파 쇼핑 최대 1만 2천원 할인 쿠폰', d:'월 1회 · 선착순 5만명 · TV 방송상품', amt:12000, note:'최대 기준' },
+    { id:'al_onestore', sec:'always', g:ALL, cat:'쇼핑', t:'원스토어 최대 10% 할인', d:'일 1회 · 게임·앱 · 최대 1만원' },
+    { id:'al_wiz', sec:'always', g:ALL, cat:'쇼핑', tHi:'kt wiz 프로야구 3천원 할인', tLo:'kt wiz 프로야구 2천원 할인', d:'1일 1회 (월 2회, 연 12회) · 수원 홈 경기 · 본인', amtHi:3000, amtLo:2000 },
+
+    /* ── 통신 · 구독 혜택 7개 ── */
+    { id:'al_data5g', sec:'telecom', g:ALL, t:'5G 데이터충전 80% 할인', d:'월 최대 3회 · 5G 요금제 · 충전 데이터는 이번 달 말일까지' },
+    { id:'al_datalte', sec:'telecom', g:ALL, t:'LTE 데이터충전 80% 할인', d:'월 최대 3회 · LTE 요금제 · 다음 달 말일까지' },
+    { id:'al_vcoloring', sec:'telecom', g:ALL, t:'V컬러링 최대 2개월 무료', d:`월 ${W(3300)} 상품 · 가입월~익월말 · 회선당 1회` },
+    { id:'al_essential', sec:'telecom', g:ALL, t:'필수팩 월정액 멤버십 할인 (최대 2개월 무료)', d:'가입월~익월말 · 회선당 1회 · 이후 후불 전환' },
+    { id:'al_genietv', sec:'telecom', g:ALL, t:'지니 TV VOD 20% 할인', d:'월정액 상품 제외' },
+    { id:'al_genie', sec:'telecom', g:ALL, t:'지니(genie) 음악감상 최대 30% 할인', d:'자동결제 이용 시 6개월 · KT 휴대폰 고객' },
+    { id:'al_direct', sec:'telecom', g:ALL, t:'KT 다이렉트샵 기본 5% 할인 (일부 10%)', d:'최대 5만원 한도 · 자급제·중고폰 제외' },
+
+    /* ── 장기고객 · 가족 데이터 6개 ── */
+    { id:'lt_coupon', sec:'longterm', g:ALL, t:'장기고객 쿠폰드림 챙기기 (연 6~10장)', d:'모바일·인터넷·TV 합산 5년↑ 연 6장 · 10년↑ 8장 · 20년↑ 10장 · 매년 같은 달 지급 · 유효 12개월' },
+    { id:'lt_data', sec:'longterm', g:ALL, t:'장기고객 쿠폰 → 데이터 2GB 등록', d:'데이터 2GB·통화 100분·청소년 기본알 1만개·구독 3천원 할인 등 택1 · 마이케이티 > 마이 > 멤버십/혜택 > My쿠폰' },
+    { id:'lt_invite', sec:'longterm', g:ALL, t:'초대드림 응모 (스포츠·공연·캠핑)', d:'장기고객 누구나 응모 · 당첨자 발표' },
+    { id:'lt_family', sec:'longterm', g:ALL, t:'패밀리박스 가입 & 미션', d:'KT 결합 가족 데이터 공유 · 회선당 보너스 100MB (인터넷 이용 시 +100MB) · 미션 리워드 월 최대 2,000MB' },
+    { id:'lt_familyphone', sec:'longterm', g:ALL, t:'가족폰 이어쓰기 신청 — 매월 2,000MB', d:'최근 3년 내 KT 사용 스마트폰에 유심 개통 시 · 최대 12개월 · 패밀리박스 앱에서 신청 필수' },
+    { id:'lt_ybox', sec:'longterm', g:ALL, t:'Y박스 데이터 선물하기 — 월 최대 2,000MB', d:'100MB 단위 · 선물 후 내 데이터 500MB 이상 남아야 · 받는 분도 Y박스 가입 필요' }
+  ];
+
+  const GROUP_LABEL = { dd_choice:'달.달.초이스', choice:'VVIP/VIP 초이스', bday_vip:'VIP 생일기프트' };
+
+  /* ──────────────── 상태 · 키 ──────────────── */
+  const P = 'ktmc.v1.';
+  const NOW = new Date();
+  const pad2 = n => String(n).padStart(2, '0');
+  const ym = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+  const MONTH = ym(NOW);
+  const YEAR = String(NOW.getFullYear());
+  const PREV = ym(new Date(NOW.getFullYear(), NOW.getMonth() - 1, 1));
+  const PREV_NUM = Number(PREV.slice(5, 7));
+  const DALDAL_YM = '2026-12';   /* 공식 확인한 달.달.혜택 라인업(2026.12.1~12.31) — 다른 달에는 시즌 종료 안내로 대체 */
+  const GRADES = ['vvip', 'vip', 'gen'];
+  const GRADE_LABEL = { vvip:'VVIP', vip:'VIP', gen:'일반(Gold·Silver·White)' };
+
+  const ckKey  = (month, id) => P + 'ck.' + month + '.' + id;
+  const amtKey = (month, id) => P + 'amt.' + month + '.' + id;
+
+  let grade = (function(){
+    const g = localStorage.getItem(P + 'grade.' + MONTH);
+    return GRADES.indexOf(g) >= 0 ? g : 'vip';
+  })();
+
+  const openState = { daldal: true };
+
+  const $ = id => document.getElementById(id);
+  const sectionsEl = $('sections');
+  const toastEl = $('toast');
+
+  function isChecked(id) { return localStorage.getItem(ckKey(MONTH, id)) === '1'; }
+  function getAmt(id) {
+    const v = localStorage.getItem(amtKey(MONTH, id));
+    if (v == null) return null;
+    const n = parseInt(v, 10);
+    return isNaN(n) || n <= 0 ? null : n;
+  }
+  function fmtNum(n) { return Number(n).toLocaleString('ko-KR'); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function visible(it, g) {
+    if (it.g === ALL) return true;
+    if (it.g === UP) return g === 'vip' || g === 'vvip';
+    return it.g === g;
+  }
+  function titleFor(it, g) { return (g === 'gen' && it.tLo) ? it.tLo : (it.tHi || it.t); }
+  function defaultAmt(it, g) {
+    if (g === 'gen' && it.amtLo != null) return it.amtLo;
+    if (it.amtHi != null) return it.amtHi;
+    return it.amt != null ? it.amt : null;
+  }
+  function noteFor(it) { return it.note || ''; }
+  function inSeason(it, month) { return it.sec !== 'daldal' || month === DALDAL_YM; }
+  function itemsFor(g, month) { const m = month || MONTH; return ITEMS.filter(it => visible(it, g) && inSeason(it, m)); }
+  function itemsOfSec(secId, g) { return ITEMS.filter(it => it.sec === secId && visible(it, g) && inSeason(it, MONTH)); }
+
+  /* ──────────────── 렌더 ──────────────── */
+  function itemHTML(it) {
+    const on = isChecked(it.id);
+    const amt = getAmt(it.id);
+    const val = on && amt != null ? fmtNum(amt) : '';
+    const dflt = defaultAmt(it, grade);
+    const note = noteFor(it);
+    return '<li class="it' + (on ? ' done' : '') + '" data-id="' + it.id + '">' +
+      '<div class="it-main" role="checkbox" tabindex="0" aria-checked="' + (on ? 'true' : 'false') + '" data-id="' + it.id + '">' +
+        '<span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.4 4.4L19 7.2"/></svg></span>' +
+        '<span class="it-txt">' +
+          '<span class="it-title">' + esc(titleFor(it, grade)) + '</span>' +
+          '<span class="it-desc">' + esc(it.d) + '</span>' +
+        '</span>' +
+      '</div>' +
+      '<div class="amt"' + (on ? '' : ' hidden') + '>' +
+        '<label for="amt-' + it.id + '">아낀 금액</label>' +
+        '<span class="amt-box"><input id="amt-' + it.id + '" class="amt-in" data-amt="' + it.id + '" type="text" inputmode="numeric" autocomplete="off" value="' + esc(val) + '" placeholder="금액 입력" aria-label="' + esc(titleFor(it, grade)) + ' 아낀 금액"><span class="unit">원</span></span>' +
+        (note ? '<span class="amt-note">' + esc(note) + '</span>' : '') +
+      '</div>' +
+    '</li>';
+  }
+
+  function secHTML(sec, g) {
+    const items = itemsOfSec(sec.id, g);
+    if (!items.length) return '';
+    let lis = '';
+    let lastCat = null;
+    items.forEach(it => {
+      if (it.cat && it.cat !== lastCat) { lis += '<li class="cat">' + esc(it.cat) + '</li>'; lastCat = it.cat; }
+      lis += itemHTML(it);
+    });
+    const done = items.filter(it => isChecked(it.id)).length;
+    const open = openState[sec.id] ? ' open' : '';
+    return '<details class="sec" data-sec="' + sec.id + '"' + open + '>' +
+      '<summary class="sec-sum">' +
+        '<span class="sec-name">' + esc(sec.title) + '<small>' + esc(sec.kicker) + '</small></span>' +
+        '<span class="sec-count" data-count="' + sec.id + '"><b>' + done + '</b>/<span>' + items.length + '</span></span>' +
+        '<svg class="sec-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+      '</summary>' +
+      '<p class="sec-note">' + esc(sec.note) + '</p>' +
+      '<ul class="list">' + lis + '</ul>' +
+    '</details>';
+  }
+
+  function captureOpen() {
+    sectionsEl.querySelectorAll('details.sec').forEach(d => { openState[d.dataset.sec] = d.open; });
+  }
+
+  function staleDaldalHTML(sec) {
+    const nm = NOW.getMonth() + 1;
+    return '<details class="sec" data-sec="' + sec.id + '"' + (openState[sec.id] ? ' open' : '') + '>' +
+      '<summary class="sec-sum">' +
+        '<span class="sec-name">' + esc(sec.title) + '<small>' + esc(sec.kicker) + '</small></span>' +
+        '<span class="sec-count" data-count="' + sec.id + '"><b>0</b>/<span>0</span></span>' +
+        '<svg class="sec-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+      '</summary>' +
+      '<p class="sec-note">' + esc(sec.note) + '</p>' +
+      '<p class="stale">' + nm + '월 달.달.혜택 라인업은 KT 멤버십 앱 &gt; 달.달.혜택에서 확인하세요. (이 페이지의 달.달.혜택 항목은 ' + DALDAL_YM + ' 라인업이에요)</p>' +
+    '</details>';
+  }
+
+  function renderSections() {
+    let html = '';
+    SECTIONS.forEach(sec => {
+      if (sec.id === 'daldal' && MONTH !== DALDAL_YM) { html += staleDaldalHTML(sec); return; }
+      html += secHTML(sec, grade);
+    });
+    sectionsEl.innerHTML = html;
+  }
+
+  sectionsEl.addEventListener('toggle', e => {
+    const d = e.target;
+    if (d && d.classList && d.classList.contains('sec')) openState[d.dataset.sec] = d.open;
+  }, true);
+
+  function renderGradeTabs() {
+    document.querySelectorAll('.seg button').forEach(btn => {
+      const on = btn.dataset.grade === grade;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+    });
+    const notes = {
+      vvip: 'VVIP 등급 혜택 · VVIP 초이스 월 1회(연 12회) · 초이스는 한 달에 1개만',
+      vip: 'VIP 등급 혜택 · VIP 초이스 월 1회(연 6회) · 초이스는 한 달에 1개만',
+      gen: 'Gold·Silver·White·일반 등급 혜택 · 초이스는 VVIP·VIP 전용'
+    };
+    $('gradeNote').textContent = notes[grade];
+  }
+
+  /* ──────────────── 요약 계산 ──────────────── */
+  function sumAmounts() {
+    let monthSum = 0, yearSum = 0, monthMissing = 0;
+    const vis = {};
+    itemsFor(grade).forEach(it => { vis[it.id] = 1; });
+    const pre = P + 'amt.';
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.indexOf(pre) !== 0) continue;
+      const rest = k.slice(pre.length);
+      const m = rest.slice(0, 7);
+      const id = rest.slice(8);
+      if (!vis[id]) continue;   /* 지금 고른 등급에 보이는 항목만 합산 */
+      const n = parseInt(localStorage.getItem(k), 10);
+      if (isNaN(n) || n <= 0) continue;
+      if (m.indexOf(YEAR + '-') === 0) yearSum += n;
+      if (m === MONTH) monthSum += n;
+    }
+    itemsFor(grade).forEach(it => { if (isChecked(it.id) && getAmt(it.id) == null) monthMissing++; });
+    return { monthSum: monthSum, yearSum: yearSum, monthMissing: monthMissing };
+  }
+
+  function prevInfo() {
+    const pre = P + 'ck.' + PREV + '.';
+    let n = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf(pre) === 0 && localStorage.getItem(k) === '1') n++;
+    }
+    if (n === 0) return null;
+    const pg = localStorage.getItem(P + 'grade.' + PREV) || grade;
+    const gg = GRADES.indexOf(pg) >= 0 ? pg : grade;
+    const total = itemsFor(gg, PREV).length;
+    return { done: n, total: total, grade: gg };
+  }
+
+  function updateSummary() {
+    const list = itemsFor(grade);
+    const total = list.length;
+    const done = list.filter(it => isChecked(it.id)).length;
+    const pct = total ? Math.round(done / total * 100) : 0;
+    $('monthLabel').textContent = NOW.getFullYear() + '년 ' + (NOW.getMonth() + 1) + '월';
+    $('doneCount').textContent = String(done);
+    $('totalCount').textContent = String(total);
+    const bar = $('bar');
+    bar.setAttribute('aria-valuemax', String(total));
+    bar.setAttribute('aria-valuenow', String(done));
+    $('barFill').style.width = pct + '%';
+    $('summary').classList.toggle('complete', total > 0 && done === total);
+
+    const s = sumAmounts();
+    $('monthSaved').textContent = s.monthSum > 0 ? W(s.monthSum) : '—';
+    $('yearSaved').textContent = s.yearSum > 0 ? W(s.yearSum) : '—';
+    if (s.monthSum > 0) {
+      $('monthSavedSub').textContent = '체크 ' + done + '개 항목 기준' + (s.monthMissing > 0 ? ' · 금액 미입력 ' + s.monthMissing + '건' : '');
+    } else {
+      $('monthSavedSub').textContent = '체크하면 합계가 쌓여요';
+    }
+    $('yearSavedSub').textContent = s.yearSum > 0 ? YEAR + '년 1월부터 합산' : '올해 1월부터 합산';
+
+    const pv = prevInfo();
+    if (pv) {
+      const pp = Math.round(pv.done / pv.total * 100);
+      $('prevLine').textContent = '지난달(' + PREV_NUM + '월) 완료율 ' + pv.done + ' / ' + pv.total + ' · ' + pp + '% (' + GRADE_LABEL[pv.grade] + ' 기준)';
+    } else {
+      $('prevLine').textContent = '지난달 기록은 아직 없어요.';
+    }
+  }
+
+  function refreshCounts() {
+    SECTIONS.forEach(sec => {
+      const items = itemsOfSec(sec.id, grade);
+      const el = sectionsEl.querySelector('[data-count="' + sec.id + '"]');
+      if (el && items.length) {
+        const done = items.filter(it => isChecked(it.id)).length;
+        el.innerHTML = '<b>' + done + '</b>/<span>' + items.length + '</span>';
+      }
+    });
+  }
+
+  function setDday() {
+    const last = new Date(NOW.getFullYear(), NOW.getMonth() + 1, 0).getDate();
+    const left = last - NOW.getDate();
+    const el = $('ddayBadge');
+    el.textContent = left <= 0 ? '오늘 마감' : '월말 마감 D-' + left;
+    el.classList.toggle('urgent', left <= 3);
+    el.title = (NOW.getMonth() + 1) + '월 ' + last + '일 밤 마감까지 ' + (left <= 0 ? '오늘' : left + '일 남음');
+  }
+
+  /* ──────────────── 상호작용 ──────────────── */
+  let toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+  }
+
+  function syncItem(id) {
+    const li = sectionsEl.querySelector('.it[data-id="' + id + '"]');
+    if (!li) return;
+    const on = isChecked(id);
+    li.classList.toggle('done', on);
+    const main = li.querySelector('.it-main');
+    if (main) main.setAttribute('aria-checked', on ? 'true' : 'false');
+    const amtBox = li.querySelector('.amt');
+    const inp = li.querySelector('.amt-in');
+    const amt = getAmt(id);
+    if (amtBox) amtBox.hidden = !on;
+    if (inp) inp.value = on && amt != null ? fmtNum(amt) : '';
+  }
+
+  function toggleItem(id) {
+    const it = ITEMS.find(x => x.id === id);
+    if (!it) return;
+    if (!isChecked(id)) {
+      if (it.grp) {
+        ITEMS.filter(x => x.grp === it.grp && x.id !== id && visible(x, grade) && isChecked(x.id)).forEach(x => {
+          localStorage.removeItem(ckKey(MONTH, x.id));
+          localStorage.removeItem(amtKey(MONTH, x.id));
+          syncItem(x.id);
+          toast(GROUP_LABEL[it.grp] + '는 한 달에 1개만 — ‘' + titleFor(x, grade) + '’ 체크를 해제했어요');
+        });
+      }
+      localStorage.setItem(ckKey(MONTH, it.id), '1');
+      const dflt = defaultAmt(it, grade);
+      if (dflt != null && getAmt(it.id) == null) localStorage.setItem(amtKey(MONTH, it.id), String(dflt));
+    } else {
+      localStorage.removeItem(ckKey(MONTH, it.id));
+      localStorage.removeItem(amtKey(MONTH, it.id));
+    }
+    syncItem(id);
+    refreshCounts();
+    updateSummary();
+  }
+
+  function setGrade(g) {
+    if (g === grade || GRADES.indexOf(g) < 0) return;
+    captureOpen();
+    grade = g;
+    localStorage.setItem(P + 'grade.' + MONTH, g);
+    renderGradeTabs();
+    renderSections();
+    updateSummary();
+  }
+
+  /* ──────────────── 이벤트 ──────────────── */
+  document.querySelectorAll('.seg button').forEach(btn => {
+    btn.addEventListener('click', () => setGrade(btn.dataset.grade));
+    btn.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const i = GRADES.indexOf(grade);
+      const next = GRADES[(i + (e.key === 'ArrowRight' ? 1 : GRADES.length - 1)) % GRADES.length];
+      setGrade(next);
+      const nb = document.querySelector('.seg button[data-grade="' + next + '"]');
+      if (nb) nb.focus();
+    });
+  });
+
+  sectionsEl.addEventListener('click', e => {
+    if (e.target.closest('input.amt-in')) return;
+    const main = e.target.closest('.it-main');
+    if (!main) return;
+    toggleItem(main.dataset.id);
+  });
+
+  sectionsEl.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const main = e.target.closest('.it-main');
+    if (!main) return;
+    e.preventDefault();
+    toggleItem(main.dataset.id);
+  });
+
+  sectionsEl.addEventListener('input', e => {
+    const inp = e.target;
+    if (!inp.classList || !inp.classList.contains('amt-in')) return;
+    const id = inp.dataset.amt;
+    let digits = inp.value.replace(/[^0-9]/g, '').slice(0, 9);
+    if (digits.length > 1) digits = digits.replace(/^0+/, '');
+    inp.value = digits ? fmtNum(parseInt(digits, 10)) : '';
+    if (digits && parseInt(digits, 10) > 0) localStorage.setItem(amtKey(MONTH, id), String(parseInt(digits, 10)));
+    else localStorage.removeItem(amtKey(MONTH, id));
+    updateSummary();
+  });
+
+  /* ──────────────── 시작 ──────────────── */
+  setDday();
+  renderGradeTabs();
+  renderSections();
+  updateSummary();
+
+  window.__ktmc = { refresh: () => { renderGradeTabs(); renderSections(); updateSummary(); } };
+})();
+</script>
+</body>
+</html>
