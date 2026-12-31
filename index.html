@@ -484,6 +484,9 @@ h1{
 .tel:active{transform:scale(.985);}
 .tel svg{flex:none;width:19px;height:19px;}
 .tel .word{font-size:.88rem;font-weight:600;opacity:.82;}
+.tel.hub{background:var(--fill);color:var(--text);border:1.5px solid var(--line);font-size:.95rem;}
+.tel.hub:active{background:var(--accent-soft);}
+.tel.hub .word{opacity:.72;font-size:.82rem;}
 
 /* ── 꼬리말 ─────────────────────────────── */
 .foot{
@@ -618,10 +621,14 @@ h1{
       <span>041-571-0001</span>
       <span class="word">전화 걸기</span>
     </a>
+    <a class="tel hub" href="https://pickle.com/m/IfDibv4v2rQlvvcDT-YB-g">
+      <span>신방점 통합 허브 열기</span>
+      <span class="word">무료 도구 모음</span>
+    </a>
   </section>
 
   <footer class="foot">
-    <p>KT 제일서비스통신 신방점 · 충남 천안시 동남구 서부대로 245 (새말빌딩)</p>
+    <p>KT 제일서비스통신 신방점 · 충남 천안시 동남구 서부대로 245 (새말빌딩) 1층</p>
     <p>월~토 10:00~19:30 · 일 10:30~19:00</p>
   </footer>
 
@@ -680,12 +687,12 @@ h1{
     { id:'vv_kukka', sec:'cho_vvip', g:VV, grp:'choice', t:'꾸까 꽃다발(M) 또는 센트 슈가캔들 에코 패키지 무료 (택1)', d:`선착순 매월 5천명 · 온라인 전용 · 센트 슈가캔들 정가 ${W(35000)} 상당`, amt:35000, note:'정가 기준' },
     { id:'vv_millie', sec:'cho_vvip', g:VV, grp:'choice', t:'밀리의서재 구독권 3개월 무료', d:'전자책·웹툰·웹소설 · 다운로드 익월까지 등록 · 기존 구독은 종료 후 사용' },
     { id:'vv_autooasis', sec:'cho_vvip', g:VV, grp:'choice', t:'오토오아시스 엔진오일 3만원 할인 + 부가 정비 할인', d:'수입차·전기차·1.4톤 초과 화물차 등 제외', amt:30000 },
-    { id:'vv_blubottle', sec:'cho_vvip', g:VV, grp:'choice', t:'블루보틀 인기 굿즈 추첨 (12월: 킨토 세라믹 머그 400명)', d:'응모 12.1~12.31 · 당첨 시 VVIP 초이스 1회 차감 · 1월 VVIP 초이스 기 이용자 제외 · 발표 2027.1.4' },
+    { id:'vv_blubottle', sec:'cho_vvip', g:VV, grp:'choice', untilYM:'2026-12', t:'블루보틀 인기 굿즈 추첨 (12월: 킨토 세라믹 머그 400명)', d:'응모 12.1~12.31 · 당첨 시 VVIP 초이스 1회 차감 · 1월 VVIP 초이스 기 이용자 제외 · 발표 2027.1.4' },
     { id:'vv_vips', sec:'cho_vvip', g:VV, grp:'choice', t:'VIPS 안심스테이크 150g 무료', d:'성인 2인 이상 샐러드바 주문 시 · 매장 식사만 (포장 불가)' },
     { id:'vv_seoulsky', sec:'cho_vvip', g:VV, grp:'choice', t:'서울스카이 입장권 1+1', d:'1인 정상가 결제 시 동반 1인 무료 · 현장 예매만' },
     { id:'vv_bday_lotte', sec:'cho_vvip', g:VV, grp:'choice', t:'롯데시네마 생일 영화 & 팝콘 무료', d:'생일 당월 한정 · 영화쿠폰 2매 또는 1매 + 싱글콤보 1매' },
     { id:'vv_bday_kukka', sec:'cho_vvip', g:VV, grp:'choice', t:'꾸까 생일 무료 꽃다발(L) 또는 슈가캔들 더블 패키지 (택1)', d:`생일 당월 한정 · 슈가캔들 더블 패키지 정가 ${W(48000)} · 오프라인 매장 불가`, amt:48000, note:'정가 기준' },
-    { id:'vv_bday_sb', sec:'cho_vvip', g:VV, grp:'choice', t:'스타벅스 생일 조각케이크 + 아메리카노 2잔 무료', d:'생일 당월 한정 · ~2026.12.31 · 매월 선착순 1만명' },
+    { id:'vv_bday_sb', sec:'cho_vvip', g:VV, grp:'choice', untilYM:'2026-12', t:'스타벅스 생일 조각케이크 + 아메리카노 2잔 무료', d:'생일 당월 한정 · ~2026.12.31 · 매월 선착순 1만명' },
     { id:'vv_insurance', sec:'telecom', g:VV, t:`VVIP 추가 혜택 · 요금제 + 단말보험 가입 시 월 최대 ${W(4500)} 할인`, d:'VVIP 요금제 가입 후 단말보험 납부 고객 · 할인한도 이용 신청 필요 · 초이스 횟수와 별개', amt:4500, note:'월 최대 기준' },
 
     /* ── VVIP·VIP 초이스 공통 14개 ── */
@@ -706,7 +713,7 @@ h1{
 
     /* ── VIP 생일 혜택 3개 ── */
     { id:'vb_lotte', sec:'bday_vip', g:VP, grp:'bday_vip', t:'롯데시네마 생일 영화 1+1 관람권', d:'생일 당월 한정 · 일반요금 · 문화가 있는 날(17~21시) 불가' },
-    { id:'vb_hollys', sec:'bday_vip', g:VP, grp:'bday_vip', t:'할리스 바닐라 딜라이트(R) 1잔 무료', d:'생일 당월 한정 · ~2026.12.31 · 사이즈업 불가' },
+    { id:'vb_hollys', sec:'bday_vip', g:VP, grp:'bday_vip', untilYM:'2026-12', t:'할리스 바닐라 딜라이트(R) 1잔 무료', d:'생일 당월 한정 · ~2026.12.31 · 사이즈업 불가' },
     { id:'vb_chabang', sec:'bday_vip', g:VP, grp:'bday_vip', t:'차방정 플러스 멤버십 2개월 무료', d:'생일 당월 한정 · VIP 생일기프트 통합 1회 차감 · VIP 초이스와 별개' },
 
     /* ── 생일 달 혜택 (전 등급) 6개 ── */
@@ -735,10 +742,10 @@ h1{
     { id:'al_lotte_combo', sec:'always', g:ALL, cat:'영화 · 공연', t:'롯데시네마 매점 콤보 3천원 할인', d:'월 4회 · 현장 키오스크/직원 (무인발권기 불가)', amt:3000 },
     { id:'al_megabox', sec:'always', g:ALL, cat:'영화 · 공연', t:'메가박스 최대 6천원 할인', d:'일 1회 · KT 멤버십 앱/웹 예매 · 2D' },
     { id:'al_megabox_combo', sec:'always', g:ALL, cat:'영화 · 공연', t:'메가박스 매점콤보 2천원 할인', d:'월 1회 · 러브콤보·더블콤보', amt:2000 },
-    { id:'al_concert', sec:'always', g:ALL, cat:'영화 · 공연', t:'KT멤버십 공연예매 최대 50% 할인', d:'KT 멤버십 앱/웹 예매 · 12월 라인업 · VVIP·VIP는 공연 초대 응모' },
-    { id:'al_lotteworld', sec:'always', g:ALL, cat:'테마파크 · 레저', t:'롯데월드 어드벤처 본인 47% + 동반 3인 30% 할인', d:'일 1회 · 부산 제외 · 추가 할인율 12/31까지' },
-    { id:'al_everland', sec:'always', g:ALL, cat:'테마파크 · 레저', t:'에버랜드 본인 40% + 동반 3인 40% 할인', d:'일 1회 · 현장 매표만 · 동반 할인율 12/31까지' },
-    { id:'al_seoulland', sec:'always', g:ALL, cat:'테마파크 · 레저', t:`서울랜드 최대 71% 할인 (1인 ${W(15000)})`, d:'12.1~12.31 한시 · 일 1회 · 현장 매표만' },
+    { id:'al_concert', sec:'always', g:ALL, cat:'영화 · 공연', t:'KT멤버십 공연예매 최대 50% 할인', d:'KT 멤버십 앱/웹 예매 · 라인업은 KT 멤버십 앱에서 확인 · VVIP·VIP는 공연 초대 응모' },
+    { id:'al_lotteworld', sec:'always', g:ALL, cat:'테마파크 · 레저', t:'롯데월드 어드벤처 본인 47% + 동반 3인 30% 할인', d:'일 1회 · 부산 제외 · 추가 할인율은 KT 멤버십 앱에서 확인' },
+    { id:'al_everland', sec:'always', g:ALL, cat:'테마파크 · 레저', t:'에버랜드 본인 40% + 동반 3인 40% 할인', d:'일 1회 · 현장 매표만 · 동반 할인율은 KT 멤버십 앱에서 확인' },
+    { id:'al_seoulland', sec:'always', g:ALL, cat:'테마파크 · 레저', untilYM:'2026-12', t:`서울랜드 최대 71% 할인 (1인 ${W(15000)})`, d:'12.1~12.31 한시 · 일 1회 · 현장 매표만' },
     { id:'al_eworld', sec:'always', g:ALL, cat:'테마파크 · 레저', t:'이월드 본인 40% + 동반 3인 20% 할인', d:'일 1회' },
     { id:'al_gsfresh', sec:'always', g:ALL, cat:'쇼핑', t:'GS THE FRESH 3천원 할인', d:'5만원 이상 구매 시 · 월 1회', amt:3000 },
     { id:'al_ktshop', sec:'always', g:ALL, cat:'쇼핑', t:'KT알파 쇼핑 최대 1만 2천원 할인 쿠폰', d:'월 1회 · 선착순 5만명 · TV 방송상품', amt:12000, note:'최대 기준' },
@@ -816,7 +823,7 @@ h1{
     return it.amt != null ? it.amt : null;
   }
   function noteFor(it) { return it.note || ''; }
-  function inSeason(it, month) { return it.sec !== 'daldal' || month === DALDAL_YM; }
+  function inSeason(it, month) { if (it.untilYM && month > it.untilYM) return false; return it.sec !== 'daldal' || month === DALDAL_YM; }
   function itemsFor(g, month) { const m = month || MONTH; return ITEMS.filter(it => visible(it, g) && inSeason(it, m)); }
   function itemsOfSec(secId, g) { return ITEMS.filter(it => it.sec === secId && visible(it, g) && inSeason(it, MONTH)); }
 
@@ -873,7 +880,7 @@ h1{
     const nm = NOW.getMonth() + 1;
     return '<details class="sec" data-sec="' + sec.id + '"' + (openState[sec.id] ? ' open' : '') + '>' +
       '<summary class="sec-sum">' +
-        '<span class="sec-name">' + esc(sec.title) + '<small>' + esc(sec.kicker) + '</small></span>' +
+        '<span class="sec-name">달.달.혜택<small>' + DALDAL_YM + ' 라인업 · 기간 종료</small></span>' +
         '<span class="sec-count" data-count="' + sec.id + '"><b>0</b>/<span>0</span></span>' +
         '<svg class="sec-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
       '</summary>' +
